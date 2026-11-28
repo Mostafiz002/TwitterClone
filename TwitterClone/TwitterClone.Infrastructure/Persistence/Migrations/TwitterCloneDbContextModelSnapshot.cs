@@ -42,7 +42,12 @@ namespace TwitterClone.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Bookmarks");
+                    b.HasIndex("TweetId");
+
+                    b.HasIndex("UserId", "TweetId")
+                        .IsUnique();
+
+                    b.ToTable("bookmarks", (string)null);
                 });
 
             modelBuilder.Entity("TwitterClone.Domain.Entities.Follow", b =>
@@ -65,7 +70,12 @@ namespace TwitterClone.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Follows");
+                    b.HasIndex("FollowingId");
+
+                    b.HasIndex("FollowerId", "FollowingId")
+                        .IsUnique();
+
+                    b.ToTable("follows", (string)null);
                 });
 
             modelBuilder.Entity("TwitterClone.Domain.Entities.Like", b =>
@@ -88,7 +98,12 @@ namespace TwitterClone.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Likes");
+                    b.HasIndex("TweetId");
+
+                    b.HasIndex("UserId", "TweetId")
+                        .IsUnique();
+
+                    b.ToTable("likes", (string)null);
                 });
 
             modelBuilder.Entity("TwitterClone.Domain.Entities.Message", b =>
@@ -99,13 +114,16 @@ namespace TwitterClone.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Content")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(5000)
+                        .HasColumnType("character varying(5000)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("IsRead")
-                        .HasColumnType("boolean");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<Guid?>("ModifiedBy")
                         .HasColumnType("uuid");
@@ -121,7 +139,13 @@ namespace TwitterClone.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Messages");
+                    b.HasIndex("ReceiverId");
+
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("SentAt");
+
+                    b.ToTable("messages", (string)null);
                 });
 
             modelBuilder.Entity("TwitterClone.Domain.Entities.Notification", b =>
@@ -139,21 +163,28 @@ namespace TwitterClone.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(34)");
 
                     b.Property<bool>("IsRead")
-                        .HasColumnType("boolean");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<Guid?>("ModifiedBy")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Type")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Notifications");
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "IsRead");
+
+                    b.ToTable("notifications", (string)null);
 
                     b.HasDiscriminator<string>("Discriminator").HasValue("Notification");
 
@@ -167,8 +198,8 @@ namespace TwitterClone.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("Comment")
-                        .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(280)
+                        .HasColumnType("character varying(280)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -184,7 +215,11 @@ namespace TwitterClone.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Retweets");
+                    b.HasIndex("TweetId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("retweets", (string)null);
                 });
 
             modelBuilder.Entity("TwitterClone.Domain.Entities.Tweet", b =>
@@ -195,7 +230,11 @@ namespace TwitterClone.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Content")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(280)
+                        .HasColumnType("character varying(280)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -208,7 +247,9 @@ namespace TwitterClone.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tweets");
+                    b.HasIndex("UserId");
+
+                    b.ToTable("tweets", (string)null);
                 });
 
             modelBuilder.Entity("TwitterClone.Domain.Entities.User", b =>
@@ -292,6 +333,101 @@ namespace TwitterClone.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.HasDiscriminator().HasValue("MentionNotification");
+                });
+
+            modelBuilder.Entity("TwitterClone.Domain.Entities.Bookmark", b =>
+                {
+                    b.HasOne("TwitterClone.Domain.Entities.Tweet", null)
+                        .WithMany()
+                        .HasForeignKey("TweetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TwitterClone.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TwitterClone.Domain.Entities.Follow", b =>
+                {
+                    b.HasOne("TwitterClone.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("FollowerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TwitterClone.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("FollowingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TwitterClone.Domain.Entities.Like", b =>
+                {
+                    b.HasOne("TwitterClone.Domain.Entities.Tweet", null)
+                        .WithMany()
+                        .HasForeignKey("TweetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TwitterClone.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TwitterClone.Domain.Entities.Message", b =>
+                {
+                    b.HasOne("TwitterClone.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ReceiverId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TwitterClone.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TwitterClone.Domain.Entities.Notification", b =>
+                {
+                    b.HasOne("TwitterClone.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TwitterClone.Domain.Entities.Retweet", b =>
+                {
+                    b.HasOne("TwitterClone.Domain.Entities.Tweet", null)
+                        .WithMany()
+                        .HasForeignKey("TweetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TwitterClone.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TwitterClone.Domain.Entities.Tweet", b =>
+                {
+                    b.HasOne("TwitterClone.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 #pragma warning restore 612, 618
         }

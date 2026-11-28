@@ -4,6 +4,7 @@
     {
         public string Content { get; set; }
         public Guid UserId { get; set; }
+        public User User { get; set; }
 
         public static int MaxContentLength = 280; // static property for max content length
 

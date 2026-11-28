@@ -16,7 +16,7 @@ builder.Services.AddOpenApi();
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
 
-builder.Services.AddSingleton(jwtSettings);
+builder.Services.AddSingleton<JwtSettings>(jwtSettings);
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

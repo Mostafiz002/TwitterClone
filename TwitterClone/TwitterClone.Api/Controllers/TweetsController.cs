@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using TwitterClone.Application.Dtos.TweetsDto;
 using TwitterClone.Application.Interfaces;
@@ -9,6 +10,7 @@ namespace TwitterClone.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class TweetsController : ControllerBase
     {
         private readonly ITweetService _tweetService;

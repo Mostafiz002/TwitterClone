@@ -1,0 +1,30 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using TwitterClone.Domain.Entities;
+
+namespace TwitterClone.Infrastructure.Persistence.Configurations
+{
+    public class RetweetConfiguration : IEntityTypeConfiguration<Retweet>
+    {
+        public void Configure(EntityTypeBuilder<Retweet> builder)
+        {
+            builder.ToTable("retweets");
+
+            builder.HasKey(r => r.Id);
+
+            builder.Property(r => r.UserId).IsRequired();
+            builder.Property(r => r.TweetId).IsRequired();
+            builder.Property(r => r.Comment).HasMaxLength(280).IsRequired(false);
+
+            builder.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasOne<Tweet>()
+                .WithMany()
+                .HasForeignKey(r => r.TweetId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
+    }
+}
